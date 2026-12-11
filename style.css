@@ -1,0 +1,291 @@
+/* =====================================================
+   style.css - colours, layout and look of KnowReal
+   ===================================================== */
+
+/* ---------- 1. Colours and basic settings ---------- */
+:root {
+  --navy: #1a3c6e;
+  --navy-dark: #12294d;
+  --light: #eef3fb;
+  --text: #222a35;
+  --grey: #667085;
+  --green: #2e7d32;
+  --red: #c62828;
+  --amber: #ef8f00;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  color: var(--text);
+  line-height: 1.6;
+  background: #fff;
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 10px; }
+p { margin: 0 0 10px; }
+a { color: inherit; }
+
+.container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.narrow    { max-width: 720px; }
+.center    { text-align: center; }
+.hidden    { display: none !important; }
+.small     { font-size: 13px; color: var(--grey); }
+
+/* ---------- 2. Top bar ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+  border-bottom: 1px solid #e3e8ef;
+}
+.nav-wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+
+.logo { font-size: 22px; font-weight: 700; color: var(--navy); text-decoration: none; }
+.logo span { color: var(--green); }
+
+.nav a { margin-left: 22px; text-decoration: none; font-size: 15px; color: var(--text); }
+.nav a:hover { color: var(--navy); text-decoration: underline; }
+
+.menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 26px;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+/* ---------- 3. Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-primary:hover { background: var(--navy-dark); }
+.btn-primary:disabled { background: #9aa8bd; cursor: not-allowed; }
+.btn-light   { background: #fff; color: var(--navy); }
+.btn-outline { border-color: var(--navy); color: var(--navy); background: #fff; }
+.btn-outline:hover { background: var(--light); }
+.btn-block   { display: block; width: 100%; margin-top: 14px; }
+
+.btn-small {
+  padding: 4px 14px;
+  border: 1px solid var(--navy);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--navy);
+  cursor: pointer;
+}
+.btn-small:hover { background: var(--light); }
+
+/* ---------- 4. Hero (first big section) ---------- */
+.hero {
+  background: linear-gradient(135deg, #12294d, #3a2a5e);
+  color: #fff;
+  padding: 90px 0 100px;
+  text-align: center;
+}
+.tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+.hero h1 { font-size: 46px; }
+.hl { color: #7be08a; }
+.hl-red { color: #ff8a80; }
+.hero-text { max-width: 620px; margin: 14px auto 28px; font-size: 18px; opacity: 0.92; }
+.hero-buttons .btn { margin: 6px; }
+
+/* ---------- 5. Sections ---------- */
+.section { padding: 70px 0; }
+.section.alt { background: var(--light); }
+.section-title { font-size: 32px; text-align: center; color: var(--navy); }
+.section-sub { text-align: center; color: var(--grey); margin-bottom: 34px; }
+
+/* ---------- 6. Cards and grids ---------- */
+.grid { display: grid; gap: 20px; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.gap-top { margin-top: 20px; }
+
+.card {
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: 0 2px 8px rgba(26, 60, 110, 0.06);
+}
+.card h3 { font-size: 18px; color: var(--navy); }
+.card p  { color: var(--grey); margin: 0; }
+
+.step { text-align: center; }
+.num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.person { text-align: center; }
+.avatar {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--navy), #6a4fa3);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.legend { text-align: center; margin-top: 30px; }
+.pill {
+  display: inline-block;
+  padding: 6px 16px;
+  margin: 4px;
+  border-radius: 20px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+}
+.pill.real    { background: var(--green); }
+.pill.ai      { background: var(--red); }
+.pill.unclear { background: var(--amber); }
+
+/* ---------- 7. The checking tool ---------- */
+.tool {
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 6px 24px rgba(26, 60, 110, 0.1);
+}
+
+.drop-zone {
+  border: 2px dashed var(--navy);
+  border-radius: var(--radius);
+  padding: 28px 16px;
+  text-align: center;
+  background: #fafcff;
+}
+.drop-zone.dragging { background: var(--light); border-style: solid; }
+.drop-title { font-size: 18px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+
+.preview {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  margin-top: 14px;
+  border-radius: 10px;
+  background: #000;
+}
+
+.or { display: flex; align-items: center; margin: 18px 0; color: var(--grey); font-size: 14px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: #d5dbe5; }
+.or span { padding: 0 12px; }
+
+input[type="url"] {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  border: 1px solid #c3ccd9;
+  border-radius: 10px;
+}
+input[type="url"]:focus { outline: 2px solid var(--navy); border-color: transparent; }
+
+.status { min-height: 22px; margin: 12px 0 0; text-align: center; color: var(--grey); font-size: 14px; }
+
+/* ---------- 8. The result card ---------- */
+.result { margin-top: 10px; }
+.result-box { border-radius: var(--radius); padding: 20px; text-align: center; color: #fff; }
+.result-box h3 { font-size: 24px; margin-bottom: 12px; }
+.result-box p { margin: 8px 0 0; font-size: 15px; }
+
+.result-box.real    { background: var(--green); }
+.result-box.ai      { background: var(--red); }
+.result-box.unclear { background: var(--amber); }
+
+.bar { height: 10px; background: rgba(255, 255, 255, 0.35); border-radius: 10px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: #fff; border-radius: 10px; transition: width 0.6s ease; }
+
+.reason { margin-top: 14px; }
+
+.badge {
+  background: #fff4d6;
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 14px; }
+
+/* ---------- 9. Questions (FAQ) ---------- */
+details {
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+}
+summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+details p { margin: 10px 0 0; color: var(--grey); }
+
+/* ---------- 10. Footer ---------- */
+.site-footer { background: var(--navy-dark); color: #cdd6e6; text-align: center; padding: 22px 0; font-size: 14px; }
+.site-footer p { margin: 0; }
+
+/* ---------- 11. Phone and small screens ---------- */
+@media (max-width: 860px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .hero { padding: 60px 0 70px; }
+  .hero h1 { font-size: 32px; }
+  .section { padding: 48px 0; }
+  .section-title { font-size: 26px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+
+  .menu-btn { display: block; }
+  .nav {
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-bottom: 1px solid #e3e8ef;
+    padding: 8px 20px 14px;
+  }
+  .nav.open { display: block; }
+  .nav a { display: block; margin: 0; padding: 10px 0; }
+}

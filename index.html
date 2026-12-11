@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KnowReal - Is this video real or AI-made?</title>
+  <meta name="description" content="KnowReal helps you check whether a video is likely original or AI-generated." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="logo" href="#home">Know<span>Real</span></a>
+
+      <button id="menuBtn" class="menu-btn" aria-label="Open menu">&#9776;</button>
+
+      <nav id="nav" class="nav">
+        <a href="#check">Check a video</a>
+        <a href="#how">How it works</a>
+        <a href="#tips">Spot fakes</a>
+        <a href="#faq">FAQ</a>
+        <a href="#team">Team</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= HOME (HERO) ================= -->
+  <section id="home" class="hero">
+    <div class="container hero-inner">
+      <p class="tag">AI video checker</p>
+      <h1>Is this video <span class="hl">real</span> or <span class="hl hl-red">AI-made</span>?</h1>
+      <p class="hero-text">
+        AI videos are everywhere, and many look completely real.
+        KnowReal gives you a quick, simple answer, so you can stop and think before you believe or share.
+      </p>
+      <div class="hero-buttons">
+        <a href="#check" class="btn btn-primary">Check a video</a>
+        <a href="#how" class="btn btn-light">How it works</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHECK TOOL ================= -->
+  <section id="check" class="section">
+    <div class="container narrow">
+      <h2 class="section-title">Check a video</h2>
+      <p class="section-sub">Choose a video file or paste a link. You will get a result in a few seconds.</p>
+
+      <div class="tool">
+
+        <!-- Choose or drop a file -->
+        <div id="dropZone" class="drop-zone">
+          <p class="drop-title">Drop a video here</p>
+          <p class="small">or</p>
+          <label class="btn btn-outline" for="fileInput">Choose a video file</label>
+          <input type="file" id="fileInput" accept="video/*" hidden />
+          <p id="fileName" class="small">No file chosen</p>
+        </div>
+
+        <!-- Small preview of the chosen video -->
+        <video id="preview" class="preview hidden" controls></video>
+
+        <div class="or"><span>or paste a link</span></div>
+
+        <input type="url" id="urlInput" placeholder="https://example.com/video" />
+
+        <button id="checkBtn" class="btn btn-primary btn-block">Check video</button>
+        <p id="status" class="status"></p>
+
+        <!-- The result card (hidden until there is a result) -->
+        <div id="result" class="result hidden">
+          <div id="resultBox" class="result-box">
+            <h3 id="resultTitle"></h3>
+            <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+            <p id="resultConfidence"></p>
+          </div>
+
+          <p id="resultReason" class="reason"></p>
+          <p id="demoBadge" class="badge hidden">DEMO MODE: the detection score is simulated for testing.</p>
+
+          <div class="feedback">
+            <span>Did this result look correct?</span>
+            <button id="yesBtn" class="btn-small">Yes</button>
+            <button id="noBtn" class="btn-small">No</button>
+            <span id="feedbackMsg" class="small"></span>
+          </div>
+        </div>
+
+        <p class="small center">Results are estimates, never 100% proof. Your video is checked and not stored.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section id="how" class="section alt">
+    <div class="container">
+      <h2 class="section-title">How it works</h2>
+      <p class="section-sub">Four simple steps, and two different checks working together.</p>
+
+      <div class="grid grid-4">
+        <div class="card step"><span class="num">1</span><h3>Add a video</h3><p>Choose a file or paste a link.</p></div>
+        <div class="card step"><span class="num">2</span><h3>Two checks run</h3><p>One looks inside the file. The other gives a risk score.</p></div>
+        <div class="card step"><span class="num">3</span><h3>Results combine</h3><p>Both answers are joined into one verdict.</p></div>
+        <div class="card step"><span class="num">4</span><h3>You see the result</h3><p>Real, AI-generated or unclear, with a reason.</p></div>
+      </div>
+
+      <div class="grid grid-2 gap-top">
+        <div class="card">
+          <h3>Check 1: Metadata check</h3>
+          <p>Some AI tools write a label inside the video file. KnowReal looks for that label and for content credentials. If the label says "made by AI", this is strong proof.</p>
+        </div>
+        <div class="card">
+          <h3>Check 2: Detection score</h3>
+          <p>A detection service studies the video and gives a risk score from 0 (looks real) to 100 (looks AI-made). This helps when a video has no label.</p>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span class="pill real">Likely Real</span>
+        <span class="pill ai">Likely AI-Generated</span>
+        <span class="pill unclear">Unclear</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TIPS ================= -->
+  <section id="tips" class="section">
+    <div class="container">
+      <h2 class="section-title">How to spot a fake video yourself</h2>
+      <p class="section-sub">No tool is perfect. These habits help you stay safe.</p>
+
+      <div class="grid grid-3">
+        <div class="card"><h3>Check the source</h3><p>Who posted it first? Be careful with new or unknown accounts.</p></div>
+        <div class="card"><h3>Search for the same news</h3><p>If something big really happened, trusted news sites will report it too.</p></div>
+        <div class="card"><h3>Look closely</h3><p>Watch for strange hands, changing text, odd shadows or lips that do not match the voice.</p></div>
+        <div class="card"><h3>Be careful with emotions</h3><p>Fake videos often try to make you angry or scared so that you share quickly.</p></div>
+        <div class="card"><h3>Look for the original</h3><p>Take a screenshot and search it online to find older or original versions.</p></div>
+        <div class="card"><h3>Pause before sharing</h3><p>If you are not sure, do not forward it. One share can reach thousands.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq" class="section alt">
+    <div class="container narrow">
+      <h2 class="section-title">Questions and answers</h2>
+
+      <details>
+        <summary>Is the result always correct?</summary>
+        <p>No. No detector is perfect, and AI videos keep getting better. That is why KnowReal says "likely" and shows a confidence score.</p>
+      </details>
+      <details>
+        <summary>Do you keep my video?</summary>
+        <p>No. The video is used for the check only and is not stored.</p>
+      </details>
+      <details>
+        <summary>Why does it sometimes say "Unclear"?</summary>
+        <p>When the two checks disagree, or when the video has no label and no score is available, KnowReal prefers to say it is not sure.</p>
+      </details>
+      <details>
+        <summary>Why can links only get a score?</summary>
+        <p>A browser cannot open a video from a link to read its metadata. For the full check, upload the file.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= TEAM ================= -->
+  <section id="team" class="section">
+    <div class="container">
+      <h2 class="section-title">The team</h2>
+      <p class="section-sub">B.Tech Information Technology, final year project.</p>
+
+      <div class="grid grid-3">
+        <div class="card person"><div class="avatar">AP</div><h3>Abhinav Pandey</h3><p>Front end and extension</p></div>
+        <div class="card person"><div class="avatar">VR</div><h3>Vyom Rathore</h3><p>Back end and API</p></div>
+        <div class="card person"><div class="avatar">AT</div><h3>Anand Tripathi</h3><p>Metadata, testing and documentation</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>KnowReal</strong> &copy; <span id="year"></span>. Results are estimates, not proof.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts: the order is important -->
+  <script src="config.js"></script>
+  <script src="checker.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
