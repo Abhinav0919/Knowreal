@@ -1,6 +1,6 @@
 # KnowReal website
 
-A simple website to check whether a video is likely **real** or **AI-generated**.
+KnowReal is a web application designed to help users verify the authenticity of online videos and detect AI-generated content. By analyzing visual artifacts, audio inconsistencies, and metadata signals, KnowReal helps distinguish real footage from synthetic media and deepfakes.
 
 ## How to open it
 Double-click `index.html`. It opens in your browser. No installation is needed.
