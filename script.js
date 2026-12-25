@@ -1,70 +1,116 @@
 // ===============================================
-// script.js - makes the website page work
-// (it uses the brain in checker.js)
+// script.js - makes the page work
+// (the checking itself is in checker.js)
 // ===============================================
 
 
 // ---------- 1. Find the things on the page ----------
-const menuBtn          = document.getElementById("menuBtn");
-const nav              = document.getElementById("nav");
-const dropZone         = document.getElementById("dropZone");
-const fileInput        = document.getElementById("fileInput");
-const fileNameText     = document.getElementById("fileName");
-const preview          = document.getElementById("preview");
-const urlInput         = document.getElementById("urlInput");
-const checkBtn         = document.getElementById("checkBtn");
-const statusText       = document.getElementById("status");
-const resultSection    = document.getElementById("result");
-const resultBox        = document.getElementById("resultBox");
-const resultTitle      = document.getElementById("resultTitle");
-const barFill          = document.getElementById("barFill");
-const resultConfidence = document.getElementById("resultConfidence");
-const resultReason     = document.getElementById("resultReason");
-const demoBadge        = document.getElementById("demoBadge");
-const yesBtn           = document.getElementById("yesBtn");
-const noBtn            = document.getElementById("noBtn");
-const feedbackMsg      = document.getElementById("feedbackMsg");
+const get = (id) => document.getElementById(id);
+
+const menuBtn       = get("menuBtn");
+const nav           = get("nav");
+const dropZone      = get("dropZone");
+const emptyScreen   = get("emptyScreen");
+const fileInput     = get("fileInput");
+const preview       = get("preview");
+const fileRow       = get("fileRow");
+const fileFacts     = get("fileFacts");
+const urlRow        = get("urlRow");
+const urlInput      = get("urlInput");
+const checkBtn      = get("checkBtn");
+const statusText    = get("status");
+const needle        = get("needle");
+const resultSection = get("result");
+const yesBtn        = get("yesBtn");
+const noBtn         = get("noBtn");
+const feedbackMsg   = get("feedbackMsg");
 
 let chosenFile = null;      // the video file the user picked
 let previewUrl = null;      // temporary address used for the preview
 let lastAnswer = null;      // the latest result (used for feedback)
 
+function setStatus(text, isError) {
+  statusText.textContent = text;
+  statusText.classList.toggle("error", Boolean(isError));
+}
 
-// ---------- 2. Phone menu ----------
-menuBtn.addEventListener("click", function () {
-  nav.classList.toggle("open");
-});
-
-// Close the menu after a link is tapped
-nav.addEventListener("click", function (event) {
-  if (event.target.tagName === "A") {
-    nav.classList.remove("open");
-  }
-});
+function hideResult() {
+  resultSection.hidden = true;
+  needle.hidden = true;
+}
 
 
-// ---------- 3. Choosing a file ----------
+// ---------- 2. Setup from config.js ----------
+get("demoNote").hidden = !CONFIG.USE_MOCK;
+get("zoneReal").style.width    = CONFIG.LOW_RISK_MAX + "%";
+get("zoneUnclear").style.width = (CONFIG.HIGH_RISK_MIN - CONFIG.LOW_RISK_MAX) + "%";
+get("zoneAi").style.width      = (100 - CONFIG.HIGH_RISK_MIN) + "%";
+
+
+// ---------- 3. Phone menu ----------
+function setMenu(open) {
+  nav.classList.toggle("open", open);
+  menuBtn.setAttribute("aria-expanded", open);
+}
+menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+nav.addEventListener("click", () => setMenu(false));
+
+
+// ---------- 4. Choosing a file ----------
 function setFile(file) {
   if (!file) return;
-
   if (!file.type.startsWith("video/")) {
-    statusText.textContent = "Please choose a video file.";
+    setStatus("That is not a video file. Choose an MP4, MOV or WebM.", true);
     return;
   }
 
+  removeFile();
   chosenFile = file;
-  fileNameText.textContent = file.name;
-  statusText.textContent = "";
+  get("fileName").textContent = file.name;
+  fileFacts.textContent = (file.size / 1048576).toFixed(1) + " MB";
 
-  // Show a small preview
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(file);
   preview.src = previewUrl;
-  preview.classList.remove("hidden");
+  preview.hidden = false;
+  emptyScreen.hidden = true;
+  fileRow.hidden = false;
+  urlRow.hidden = true;     // one video at a time: file or link
 }
 
-fileInput.addEventListener("change", function () {
-  setFile(fileInput.files[0]);
+function removeFile() {
+  chosenFile = null;
+  fileInput.value = "";     // so the same file can be chosen again
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = null;
+  preview.removeAttribute("src");
+  preview.load();
+  preview.hidden = true;
+  emptyScreen.hidden = false;
+  fileRow.hidden = true;
+  urlRow.hidden = false;
+  setStatus("");
+  hideResult();
+}
+
+// Add length and picture size once the browser has read them
+preview.addEventListener("loadedmetadata", function () {
+  const facts = [fileFacts.textContent];
+  if (isFinite(preview.duration)) {
+    const seconds = Math.round(preview.duration);
+    facts.push(Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") + " long");
+  }
+  if (preview.videoWidth) facts.push(preview.videoWidth + " × " + preview.videoHeight);
+  fileFacts.textContent = facts.join(", ");
+});
+
+preview.addEventListener("error", function () {
+  if (chosenFile) setStatus("Your browser cannot play this video, but you can still check it.");
+});
+
+fileInput.addEventListener("change", () => setFile(fileInput.files[0]));
+get("removeBtn").addEventListener("click", function () {
+  removeFile();
+  fileInput.focus();
 });
 
 // Drag and drop
@@ -72,9 +118,7 @@ dropZone.addEventListener("dragover", function (event) {
   event.preventDefault();
   dropZone.classList.add("dragging");
 });
-dropZone.addEventListener("dragleave", function () {
-  dropZone.classList.remove("dragging");
-});
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragging"));
 dropZone.addEventListener("drop", function (event) {
   event.preventDefault();
   dropZone.classList.remove("dragging");
@@ -82,84 +126,99 @@ dropZone.addEventListener("drop", function (event) {
 });
 
 
-// ---------- 4. Showing the result ----------
-function showResult(answer) {
-  const titles = {
-    real: "LIKELY REAL",
-    ai: "LIKELY AI-GENERATED",
-    unclear: "UNCLEAR"
-  };
+// ---------- 5. Showing the result ----------
+const TITLES = { real: "Likely real", ai: "Likely AI-made", unclear: "Unclear" };
 
+const LABEL_TEXT = {
+  ai_found: "Found. The file says it was made by AI.",
+  credentials_found: "The file has content credentials, but no AI label.",
+  not_found: "No label found. This is normal for most videos.",
+  unreadable: "Not checked. A browser cannot open the file behind a link."
+};
+
+function showResult(answer, meta, score) {
   lastAnswer = answer;
   feedbackMsg.textContent = "";
   yesBtn.disabled = false;
   noBtn.disabled = false;
 
-  resultBox.className = "result-box " + answer.verdict;   // gives the colour
-  resultTitle.textContent = titles[answer.verdict];
-  resultConfidence.textContent = answer.confidence + "% confidence";
-  resultReason.textContent = answer.reason;
+  // In demo mode only the file label is real proof, so say "demo" in the title
+  const isDemo = CONFIG.USE_MOCK && meta !== "ai_found";
+  const title = TITLES[answer.verdict];
 
-  // Fill the bar (first reset to 0 so the animation plays every time)
-  barFill.style.width = "0";
-  resultSection.classList.remove("hidden");
-  setTimeout(function () { barFill.style.width = answer.confidence + "%"; }, 50);
+  resultSection.className = "result " + (isDemo ? "" : answer.verdict);
+  get("resultTitle").textContent = isDemo ? "Demo result: " + title.toLowerCase() : title;
+  get("resultConfidence").textContent = isDemo
+    ? "This verdict comes from a pretend score. It says nothing about your video."
+    : answer.confidence + "% confidence";
+  get("resultReason").textContent = answer.reason;
+  get("labelResult").textContent = LABEL_TEXT[meta];
 
-  // Demo warning only in testing mode
-  if (CONFIG.USE_MOCK) {
-    demoBadge.classList.remove("hidden");
-  } else {
-    demoBadge.classList.add("hidden");
+  const hasScore = score !== null && !isNaN(score);
+  get("scoreResult").textContent = !hasScore
+    ? "No score available."
+    : score + " out of 100" + (CONFIG.USE_MOCK ? " (pretend number, demo only)" : "");
+
+  // A label is stronger than the score, so it moves the needle to the AI end
+  const position = meta === "ai_found" ? 100 : score;
+  if (meta === "ai_found" || hasScore) {
+    needle.style.left = "0%";
+    needle.hidden = false;
+    needle.getBoundingClientRect();        // start from 0 every time
+    needle.style.left = position + "%";
   }
 
-  resultSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  resultSection.hidden = false;
+  resultSection.focus({ preventScroll: true });
+  resultSection.scrollIntoView({ block: "nearest" });
 }
 
 
-// ---------- 5. The "Check video" button ----------
-checkBtn.addEventListener("click", async function () {
+// ---------- 6. The "Check this video" button ----------
+function isWebLink(text) {
+  try {
+    return ["http:", "https:"].includes(new URL(text).protocol);
+  } catch (error) {
+    return false;
+  }
+}
+
+get("form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  if (checkBtn.disabled) return;
+
   const file = chosenFile;
   const url  = urlInput.value.trim();
+  hideResult();
 
-  resultSection.classList.add("hidden");
-
-  // Check the input first
   if (!file && !url) {
-    statusText.textContent = "Please choose a video file or paste a link.";
+    setStatus("Choose a video file or paste a link first.", true);
     return;
   }
-  if (!file) {
-    try {
-      const parsed = new URL(url);
-      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-        throw new Error("bad protocol");
-      }
-    } catch (error) {
-      statusText.textContent = "That does not look like a valid link.";
-      return;
-    }
+  if (!file && !isWebLink(url)) {
+    setStatus("That is not a full link. It should start with https://", true);
+    return;
   }
 
-  // Start working
   checkBtn.disabled = true;
-  statusText.textContent = "Checking... please wait.";
+  setStatus("Checking...");
 
   try {
     const meta   = await scanMetadata(file);            // check 1
     const score  = await getDetectionScore(file, url);  // check 2
-    const answer = decideVerdict(score, meta);          // combine
+    if (file !== chosenFile) return;                    // video was changed meanwhile
 
-    statusText.textContent = "";
-    showResult(answer);
+    setStatus("");
+    showResult(decideVerdict(score, meta), meta, score);
   } catch (error) {
-    statusText.textContent = "Something went wrong. Please try again.";
+    setStatus("The file could not be read. Choose it again.", true);
+  } finally {
+    checkBtn.disabled = false;
   }
-
-  checkBtn.disabled = false;
 });
 
 
-// ---------- 6. "Was it correct?" buttons ----------
+// ---------- 7. "Was this right?" buttons ----------
 // For now the answer is saved only in this browser (localStorage).
 function saveFeedback(isCorrect) {
   if (!lastAnswer) return;
@@ -173,18 +232,14 @@ function saveFeedback(isCorrect) {
       time: new Date().toISOString()
     });
     localStorage.setItem("knowrealFeedback", JSON.stringify(old));
+    feedbackMsg.textContent = "Saved in this browser.";
   } catch (error) {
-    // If saving is not possible, we simply skip it.
+    feedbackMsg.textContent = "Your browser did not let us save this.";
   }
 
-  feedbackMsg.textContent = "Thank you for your feedback!";
   yesBtn.disabled = true;
   noBtn.disabled = true;
 }
 
-yesBtn.addEventListener("click", function () { saveFeedback(true); });
-noBtn.addEventListener("click",  function () { saveFeedback(false); });
-
-
-// ---------- 7. Footer year ----------
-document.getElementById("year").textContent = new Date().getFullYear();
+yesBtn.addEventListener("click", () => saveFeedback(true));
+noBtn.addEventListener("click", () => saveFeedback(false));

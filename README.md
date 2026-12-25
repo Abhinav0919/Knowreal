@@ -1,76 +1,72 @@
-<div align="center">
+# KnowReal
 
-# 🎥 KnowReal
+Check a video before you forward it. KnowReal looks inside a video file for a label left by AI tools and places the video on a scale from real to AI-made.
 
-**Is that video real?**
-KnowReal is a web app that helps you check whether an online video is authentic or AI-generated (a deepfake).
-
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_App-2ea44f?style=for-the-badge)](https://abhinav0919.github.io/Knowreal/)
-
-![HTML](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)
-![CSS](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
-![Status](https://img.shields.io/badge/Status-Demo_mode-orange?style=flat)
-
-</div>
-
----
-
-## 📖 About
-
-Deepfakes and AI-generated videos are getting harder to spot. KnowReal looks for warning signs such as visual artifacts, audio inconsistencies and metadata signals, and gives the video a score and a verdict, to help tell real footage apart from synthetic media.
+**[Open the live site](https://abhinav0919.github.io/Knowreal/)**
 
 > [!WARNING]
-> **Demo mode is on.** `USE_MOCK` in `config.js` is set to `true`, so the detection score is not accurate yet. A real detection service will be connected in a later version (see [Roadmap](#%EF%B8%8F-roadmap)).
+> **This is a demo.** The file label check is real. The detection score is a made-up number until a detection service is connected (`USE_MOCK: true` in `config.js`). Do not judge a real video by it. The site says this too.
 
-## 📸 Screenshots
+Built with plain HTML, CSS and JavaScript. No framework and no build step.
 
-<p align="center">
-  <img width="32%" alt="KnowReal screenshot 1" src="https://github.com/user-attachments/assets/74295775-3b24-4633-91f1-b2eab4ea35d3" />
-  <img width="32%" alt="KnowReal screenshot 2" src="https://github.com/user-attachments/assets/ab79ea87-5112-4683-9059-5edfc05eacfd" />
-  <img width="32%" alt="KnowReal screenshot 3" src="https://github.com/user-attachments/assets/78ad6720-90d3-42ee-8ac0-514333087da1" />
-</p>
+## The two checks
 
-## ✨ Features
+| Check | What it does | Status |
+|---|---|---|
+| File label | Reads the start and end of the file and looks for the IPTC "made by AI" label and C2PA content credentials | Working |
+| Detection score | Asks a detection service for a number from 0 (looks real) to 100 (looks AI-made) | Demo number |
 
-- 📤 Upload a video with a button or by **drag and drop**
-- 🔎 Metadata check of the video file
-- 📊 A score and a clear verdict (real or likely AI-generated)
-- ⚙️ Settings kept in one place (`config.js`): demo mode, API address and score limits
-- 📱 Works on phones and desktops
+Both are joined into one verdict: likely real, likely AI-made, or unclear. A label is the strongest proof, so it wins over the score. Most videos have no label, and many apps remove it, so "no label" does not mean real.
 
-## 🚀 How to run
+## What it does
 
-No installation is needed.
+- Choose a video, drop it on the screen, or paste a link
+- Shows the length, size and resolution of the file
+- Shows the result of each check separately, with the reason for the verdict
+- Marks every result that depends on the pretend score as a demo result
+- Reads the file inside the browser. The demo does not upload it
+- Works on phones, with a keyboard, and with reduced motion turned on
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Abhinav0919/Knowreal.git
-   ```
-2. Double-click `index.html`. It opens in your browser.
+## Run it on your computer
 
-Or just open the [live demo](https://abhinav0919.github.io/Knowreal/).
+```bash
+git clone https://github.com/Abhinav0919/Knowreal.git
+```
 
-## 📁 Project structure
+Open `index.html` in a browser. Nothing to install.
 
-Each file has one job:
+## Files
 
 | File | Job |
 |---|---|
-| `index.html` | The page: all sections and the checking tool |
+| `index.html` | The page |
 | `style.css` | Colours, layout and phone view |
-| `config.js` | Settings (demo mode, API address, score limits) |
-| `checker.js` | The brain: metadata check, score, verdict |
-| `script.js` | Makes the page work (buttons, drag and drop, result) |
+| `config.js` | Settings: demo mode, API address, score limits |
+| `checker.js` | The brain: file label, score, verdict |
+| `script.js` | Makes the page work: file, link, result, feedback |
 
-## 🗺️ Roadmap
+### Connect a real detection service
 
-- [ ] Build the Node.js backend and connect a real detection service
-- [ ] Build a Chrome extension that reuses `checker.js` and `config.js`
+In `config.js`, set `USE_MOCK` to `false` and put the address in `API_URL`. The service gets the video (form field `video`) or a link (JSON `{ "url": "..." }`) and must answer with `{ "score": 72 }`.
 
-## 👤 Author
+## What changed in the December 2026 update
 
-**Abhinav Pandey**
+- New design. The empty screen shows TV colour bars, the pattern a channel shows when it has no video, and the result lands on a scale under the video
+- The two checks are shown separately, so it is clear which one is real and which is a demo
+- A chosen video can be removed, and a file and a link can no longer be mixed up
+- Clearer error messages
 
-[![GitHub](https://img.shields.io/badge/GitHub-Abhinav0919-181717?style=flat&logo=github)](https://github.com/Abhinav0919)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-abhinav--pandey19-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/abhinav-pandey19)
+`config.js` and `checker.js` are unchanged.
+
+## Roadmap
+
+- [ ] Node.js backend with a real detection service
+- [ ] Chrome extension that reuses `checker.js` and `config.js`
+
+## Team
+
+Final year project, B.Tech Information Technology.
+
+- **Abhinav Pandey**: front end and extension ([GitHub](https://github.com/Abhinav0919), [LinkedIn](https://www.linkedin.com/in/abhinav-pandey19))
+- **Vyom Rathore**: back end and API
+- **Anand Tripathi**: metadata, testing and documentation
