@@ -1,0 +1,43 @@
+name: Update screenshots
+
+# Takes fresh pictures of the live site for the README.
+# Run it from the Actions tab after changing the design.
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/screenshots.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright
+      - name: Take the pictures
+        shell: python
+        run: |
+          import os
+          from playwright.sync_api import sync_playwright
+
+          os.makedirs("screenshots", exist_ok=True)
+          with sync_playwright() as p:
+              browser = p.chromium.launch(channel="chrome")
+              for name, width, height in [("desktop", 1280, 760), ("phone", 390, 844)]:
+                  page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1.5, reduced_motion="reduce")
+                  page.goto("https://abhinav0919.github.io/Knowreal/", wait_until="networkidle")
+                  page.screenshot(path=f"screenshots/{name}-home.png")
+                  page.fill("#urlInput", "https://example.com/video")
+                  page.click("#checkBtn")
+                  page.wait_for_selector("#result:not([hidden])")
+                  page.wait_for_timeout(500)
+                  page.screenshot(path=f"screenshots/{name}-result.png")
+      - name: Save them in the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots
+          git diff --cached --quiet || git commit -m "Update screenshots"
+          git push
